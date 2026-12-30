@@ -3,6 +3,70 @@
 Tutte le modifiche notevoli a questo progetto saranno documentate qui.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## Release summary (English)
+
+- **2.1.0** *(in attesa di rilascio)* — ramp feedforward removes the permanent tracking lag; `SetAppliedOutput()` tells the observer what the actuator really applied (external safety limits, deadband, PWM quantisation); timing telemetry (`GetLastCycleTimeUs()`, `GetMaxCycleTimeUs()`, `GetMissedSamples()`); `GetDiagnostics()` snapshot struct. Two fuzz-found fixes: a failing `Compute()` no longer touches `*Output`, and the NaN fallback now holds the current output. Validated on Arduino GIGA R1 WiFi (STM32H747 @ 480 MHz): 1.85 µs full update, worst-case variant 3.06 µs (0.31 % CPU at 1 kHz).
+- **2.0.0** — third controller `NLADRC` (opt-in Han `fal` profile), two numeric-hardening passes, theory companion (`extras/THEORY.md`). No API breaks: the major bump marks scope, not compatibility.
+- **1.1.0 – 1.2.1** — `ADRC1` first-order controller, setpoint ramp, input filter, self-healing observer; derived-gain overflow and float-narrowing hardening.
+- **1.0.0** — initial 2nd-order LADRC with a PID-library-style API.
+
+## [2.1.0] — 2026-11-17
+
+Tracking & telemetry: il riferimento in movimento non lascia più lag
+permanente e l'osservatore può sapere cosa ha fatto davvero l'attuatore.
+
+### Aggiunto
+- **Feedforward della derivata del riferimento (ṙ)**: la rampa generata
+  internamente ora alimenta anche il termine di velocità della legge di
+  controllo. Sparisce il lag permanente in inseguimento rampa: era
+  2·v/ωc per ADRC (es. v=10, ωc=4 → 5 unità di ritardo per tutta la
+  salita) e v/Kp per ADRC1. Con rampa disattivata il comportamento è
+  bit-identico a prima; NLADRC (profilo di default) resta esattamente
+  equivalente ad ADRC, con e senza rampa.
+- **`SetAppliedOutput(applied)`** (ADRC/ADRC1/NLADRC): comunica
+  all'osservatore l'uscita realmente applicata dall'attuatore (limiti di
+  sicurezza esterni, deadband, quantizzazione PWM). One-shot: valida per il
+  solo prossimo `Compute()`; NaN/Inf rifiutati. Senza chiamata l'osservatore
+  continua a usare `*Output`.
+- **Telemetria timing**: `GetLastCycleTimeUs()`, `GetMaxCycleTimeUs()`,
+  `GetMissedSamples()` — dt effettivo dell'ultimo ciclo, peggiore da
+  costruzione, e cicli saltati (dt reale > 2× nominale). Wrap-safe.
+- **`GetDiagnostics()`**: struct `ADRCDiagnostics` con stati stimati,
+  riferimento effettivo, errore di tracking, timing, flag di saturazione,
+  `observerSafe` e pending applied.
+
+### Corretto
+- **Un `Compute()` che fallisce non tocca più `*Output`** (invariante V2,
+  tutte e tre le classi): il self-healing dell'osservatore passava da
+  `Initialize()`, che può clampare l'uscita ai limiti correnti — quindi
+  un ciclo restituito `false` poteva modificare l'uscita. Emerso estendendo
+  la superficie API del fuzz a `SetAppliedOutput`.
+- **Il fallback NaN dell'uscita tiene l'uscita attuale** invece di
+  `uPrev`: con un `SetAppliedOutput()` pendente oltre i limiti, una
+  cancellazione Inf−Inf (tarature estreme) nel calcolo di u poteva
+  scrivere un valore fuori dai limiti. Scovato dal fuzz su 1.2M iterazioni.
+- Fuzz: l'harness ora replica esattamente la semantica float di
+  `SetOutputLimits()` (narrowing double→float) nel tracciamento dei limiti.
+
+### Validato (hardware)
+- **Arduino GIGA R1 WiFi (STM32H747, Cortex-M7 @ 480 MHz)** — campagna
+  `extras/bench_giga/`, timing DWT ciclo-esatti + closed loop su pianta
+  simulata (nessun hardware esterno): ADRC 1.85 µs, ADRC1 1.77 µs,
+  NLADRC lineare 1.93 µs, profilo Han 3.06 µs, rampa+FF 2.27 µs (il
+  percorso caldo 2.1.0), hot path 1.04 µs — a 1 kHz il controllore più
+  costoso usa lo 0.31% di CPU. Closed loop: lag di rampa 0.19 (era ~5
+  pre-feedforward), dip da disturbo −30 = 0.37, errore finale 5e-4;
+  telemetria timing reale 9.998/10.007 ms, 0 campioni persi;
+  `SetAppliedOutput()` coerente sotto saturazione esterna ±10 (z3 ≈ 0.9,
+  il mismatch l'avrebbe inchiodato a ~−1500). 6/6 PASS.
+
+### Test
+- Sezione 13 in `host_test.cpp`: lag di rampa quantificato (prima 2v/ωc e
+  v/Kp, ora sotto soglia), coerenza dell'osservatore con saturazione
+  esterna comunicata via `SetAppliedOutput()`, telemetria timing con uno
+  stall simulato.
+- Fuzz: `SetAppliedOutput` aggiunto alla superficie API casuale.
+
 ## [2.0.0] — 2026-11-17
 
 La 2.0.0 chiude l'era 1.x: con NLADRC la libreria copre tre controllori
@@ -144,7 +208,7 @@ non una rottura di compatibilità.
   Test: sezione 8 di `extras/test/host_test.cpp` (9 check).
   Costo: +290 B flash, +9 B RAM su Uno.
 
-## [1.0.0] — non ancora pubblicata
+## [1.0.0] — pubblicata (prima release nel Library Manager)
 
 ### Aggiunto
 - Libreria LADRC 2° ordine con API in stile PID (`Compute`, `SetTunings`,

@@ -1,0 +1,22 @@
+{
+  "name": "ADRC",
+  "version": "2.1.0",
+  "description": "Linear Active Disturbance Rejection Control (LADRC) for Arduino — 2nd-order ADRC, 1st-order ADRC1 and opt-in NLADRC, with a PID-library-style API.",
+  "keywords": ["control", "feedback", "pid", "adrc", "ladrc", "motor", "observer"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gault3x3fa9/ADRC-Controller-Arduino-Library.git"
+  },
+  "authors": [
+    {
+      "name": "gault3x3fa9",
+      "url": "https://github.com/gault3x3fa9",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/gault3x3fa9/ADRC-Controller-Arduino-Library",
+  "frameworks": "arduino",
+  "platforms": "*",
+  "headers": "ADRC.h"
+}

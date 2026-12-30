@@ -27,3 +27,9 @@ GetDeltaCtrl	KEYWORD2
 GetDeltaObs	KEYWORD2
 AUTOMATIC	LITERAL1
 MANUAL	LITERAL1
+SetAppliedOutput	KEYWORD2
+GetDiagnostics	KEYWORD2
+GetLastCycleTimeUs	KEYWORD2
+GetMaxCycleTimeUs	KEYWORD2
+GetMissedSamples	KEYWORD2
+ADRCDiagnostics	KEYWORD1
