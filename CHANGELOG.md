@@ -3,6 +3,13 @@
 Tutte le modifiche notevoli a questo progetto saranno documentate qui.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
+## Release summary (English)
+
+- **2.1.0** *(in attesa di rilascio)* — ramp feedforward removes the permanent tracking lag; `SetAppliedOutput()` tells the observer what the actuator really applied (external safety limits, deadband, PWM quantisation); timing telemetry (`GetLastCycleTimeUs()`, `GetMaxCycleTimeUs()`, `GetMissedSamples()`); `GetDiagnostics()` snapshot struct. Two fuzz-found fixes: a failing `Compute()` no longer touches `*Output`, and the NaN fallback now holds the current output. Validated on Arduino GIGA R1 WiFi (STM32H747 @ 480 MHz): 1.85 µs full update, worst-case variant 3.06 µs (0.31 % CPU at 1 kHz).
+- **2.0.0** — third controller `NLADRC` (opt-in Han `fal` profile), two numeric-hardening passes, theory companion (`extras/THEORY.md`). No API breaks: the major bump marks scope, not compatibility.
+- **1.1.0 – 1.2.1** — `ADRC1` first-order controller, setpoint ramp, input filter, self-healing observer; derived-gain overflow and float-narrowing hardening.
+- **1.0.0** — initial 2nd-order LADRC with a PID-library-style API.
+
 ## [2.1.0] — 2026-11-17
 
 Tracking & telemetry: il riferimento in movimento non lascia più lag
@@ -201,7 +208,7 @@ non una rottura di compatibilità.
   Test: sezione 8 di `extras/test/host_test.cpp` (9 check).
   Costo: +290 B flash, +9 B RAM su Uno.
 
-## [1.0.0] — non ancora pubblicata
+## [1.0.0] — pubblicata (prima release nel Library Manager)
 
 ### Aggiunto
 - Libreria LADRC 2° ordine con API in stile PID (`Compute`, `SetTunings`,

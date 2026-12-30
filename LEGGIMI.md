@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/gault3x3fa9/ADRC-Controller-Arduino-Library/actions/workflows/ci.yml/badge.svg)](https://github.com/gault3x3fa9/ADRC-Controller-Arduino-Library/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Arduino Library Manager](https://img.shields.io/badge/Arduino-Library%20Manager-00979C?logo=arduino&logoColor=white)](https://docs.arduino.cc/libraries/adrc/)
 
 🇬🇧 [Read in English](README.md)
 
@@ -41,7 +42,8 @@ Regola pratica: se l'attuatore accelera la grandezza che misuri, usa `ADRC`; se 
 
 ## Installazione
 
-- **Arduino IDE → Gestore librerie**: cerca "ADRC" *(una volta pubblicata)*.
+- **Arduino IDE → Gestore librerie**: cerca **"ADRC"** — [scheda ufficiale](https://docs.arduino.cc/libraries/adrc/). Le versioni fino alla 2.0.0 sono già installabili; la 2.1.0 arriva con il prossimo rilascio.
+- **PlatformIO**: `pio pkg install --library "gault3x3fa9/ADRC-Controller-Arduino-Library"`.
 - **Manuale**: scarica questa repo come ZIP, poi *Sketch → Includi libreria → Aggiungi libreria da file .ZIP…*
 
 ## Quick start

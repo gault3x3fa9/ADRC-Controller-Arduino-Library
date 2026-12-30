@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/gault3x3fa9/ADRC-Controller-Arduino-Library/actions/workflows/ci.yml/badge.svg)](https://github.com/gault3x3fa9/ADRC-Controller-Arduino-Library/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Arduino Library Manager](https://img.shields.io/badge/Arduino-Library%20Manager-00979C?logo=arduino&logoColor=white)](https://docs.arduino.cc/libraries/adrc/)
 
 🇮🇹 [Leggimi in italiano](LEGGIMI.md)
 
@@ -41,7 +42,8 @@ Rule of thumb: if the actuator accelerates the quantity you measure, use `ADRC`;
 
 ## Installation
 
-- **Arduino IDE → Library Manager**: search "ADRC" *(once published)*.
+- **Arduino IDE → Library Manager**: search **"ADRC"** — [official listing](https://docs.arduino.cc/libraries/adrc/). Versions through 2.0.0 are installable today; 2.1.0 lands with the next tagged release.
+- **PlatformIO**: `pio pkg install --library "gault3x3fa9/ADRC-Controller-Arduino-Library"`.
 - **Manual**: download this repo as ZIP, then *Sketch → Include Library → Add .ZIP Library…*
 
 ## Quick start
